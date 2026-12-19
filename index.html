@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="기억 정원">
+<meta name="theme-color" content="#F6F1E7">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>기억 정원</title>
+<meta name="claude:search" content="A calm, bilingual Korean and English brain-game app for older adults, built to be added to an iPhone Home Screen. It has a short daily session that rotates games such as find the picture, spot the difference, two-digit math, picture sequences, matching pairs, a quick-look speed game and number patterns, with a remember-at-the-end word step. Large buttons, cream and green design, adaptive difficulty and offline play.">
+<style>
+:root{
+  --bg:#F6F1E7; --card:#FFFDF8; --ink:#2B2A26; --muted:#6E6A60; --line:#E6DFD0;
+  --green:#2F6B4F; --green-d:#245640; --green-l:#E3EFE7;
+  --coral:#C8553D; --coral-l:#F8E3DD; --gold:#D89A2B; --gold-l:#FBEFD6;
+  --sky:#3E6E9E; --sky-l:#E2ECF5;
+  --fs:1;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+html.big{--fs:1.15}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Segoe UI",sans-serif;
+  font-size:calc(19px * var(--fs));line-height:1.4;-webkit-user-select:none;user-select:none;touch-action:manipulation;
+  overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.screen{min-height:100vh;min-height:100dvh;padding:calc(var(--safe-t) + 14px) 18px calc(var(--safe-b) + 28px);
+  max-width:520px;margin:0 auto;display:flex;flex-direction:column;animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:1.55em;margin:.1em 0 .2em;letter-spacing:-.01em}
+h2{font-size:1.15em;margin:1.3em 0 .6em;color:var(--muted);font-weight:700}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+.btn{display:flex;align-items:center;justify-content:center;gap:.4em;width:100%;min-height:62px;border-radius:18px;
+  font-size:1.12em;font-weight:700;padding:0 18px;transition:transform .08s ease, background .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:active{background:var(--green-d)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.btn.soft{background:var(--green-l);color:var(--green-d)}
+.btn[disabled]{opacity:.4}
+.row{display:flex;gap:12px}
+.spacer{flex:1}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;gap:10px;min-height:52px;margin-bottom:8px}
+.topbar .x{min-width:52px;height:52px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:1.05em;font-weight:700;padding:0 14px}
+.topbar .ttl{flex:1;font-weight:800;font-size:1.1em;text-align:center}
+.dots{display:flex;gap:6px;justify-content:center;margin:2px 0 12px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--green)}
+
+/* Home */
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:4px 0 16px}
+.hello{font-size:1.5em;font-weight:800;letter-spacing:-.01em}
+.date{color:var(--muted);margin-top:2px}
+.pill{border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;background:var(--card);white-space:nowrap}
+.today{background:linear-gradient(160deg,#FFFDF8 0%,#EEF5EF 100%)}
+.today-title{font-size:1.3em;font-weight:800}
+.today-sub{color:var(--muted);margin:2px 0 14px}
+.today-icons{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.today-icons span{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:18px;background:#fff;border:1px solid var(--line);font-size:30px}
+.today-icons span.plus{background:var(--gold-l);border-color:#F0DDB0}
+.done-badge{display:inline-block;margin-bottom:12px;background:var(--green-l);color:var(--green-d);border-radius:999px;padding:6px 14px;font-weight:700}
+.week{display:flex;justify-content:space-between;margin-top:16px;padding:14px 16px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.85em;color:var(--muted)}
+.week b{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.9em;color:#fff}
+.week b.on{background:var(--green);border-color:var(--green)}
+.week b.today{border-color:var(--gold)}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:132px}
+.gcard:active{transform:scale(.97)}
+.gcard .ic{font-size:36px;line-height:1}
+.gcard .nm{font-weight:800;font-size:1.02em;line-height:1.25}
+.gcard .lv{font-size:.8em;color:var(--muted)}
+.foot{display:flex;gap:12px;margin-top:20px}
+.foot .btn{min-height:56px;font-size:1em}
+
+/* Intro / result */
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
+.bigic{font-size:84px;line-height:1.1}
+.how{font-size:1.08em;color:var(--ink);max-width:22em}
+.chip{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:700;background:var(--sky-l);color:var(--sky)}
+.score{font-size:2.2em;font-weight:800}
+.msg{font-size:1.1em;color:var(--muted);max-width:20em}
+.sumlist{width:100%;display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.sumlist div{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;text-align:left}
+.sumlist .e{font-size:30px}
+.sumlist .n{flex:1;font-weight:700}
+.tip{background:var(--gold-l);border-radius:18px;padding:14px 16px;text-align:left;width:100%;margin-top:6px}
+
+/* Stage */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px}
+.prompt{font-size:1.15em;font-weight:700;text-align:center;min-height:1.5em}
+.feedback{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50}
+.feedback span{width:120px;height:120px;border-radius:50%;background:rgba(47,107,79,.92);color:#fff;display:flex;align-items:center;justify-content:center;font-size:64px;animation:pop .55s ease forwards}
+@keyframes pop{0%{transform:scale(.5);opacity:0}25%{transform:scale(1.05);opacity:1}75%{opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .3s ease}
+
+/* Find it */
+.target-box{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--gold);border-radius:20px;padding:8px 20px}
+.target-box .t{font-size:52px;line-height:1.1}
+.fgrid{display:grid;gap:6px;width:100%}
+.fcell{aspect-ratio:1;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;line-height:1}
+.fcell.ok{background:var(--green-l);border-color:var(--green)}
+.fcell.no{opacity:.25}
+
+/* Spot difference */
+.panel{position:relative;width:100%;border-radius:20px;overflow:hidden;border:2px solid var(--line)}
+.panel .it{position:absolute;line-height:1;pointer-events:none}
+.panel .ring{position:absolute;border:4px solid var(--coral);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:ringin .3s ease}
+.panel .ring.hint{border-color:var(--gold);border-style:dashed;animation:pulse 1s ease infinite}
+.panel .miss{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(110,106,96,.35);animation:fadeout .6s forwards;pointer-events:none}
+.plabel{position:absolute;left:10px;top:8px;font-size:.75em;font-weight:800;color:var(--muted);background:rgba(255,255,255,.8);border-radius:8px;padding:1px 8px}
+@keyframes ringin{from{transform:translate(-50%,-50%) scale(1.6);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes fadeout{to{opacity:0;transform:scale(1.8)}}
+
+/* Math */
+.eq{font-size:2.3em;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:.25em;margin:6px 0;font-variant-numeric:tabular-nums}
+.ans{min-width:2.6em;padding:0 .2em;height:1.35em;border-bottom:4px solid var(--green);text-align:center;color:var(--green)}
+.ans.bad{color:var(--coral);border-color:var(--coral)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:auto}
+.pad button{height:66px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:1.5em;font-weight:700}
+.pad button:active{background:var(--green-l)}
+.pad .ok{background:var(--green);color:#fff;border-color:var(--green)}
+.reveal{font-size:1.1em;color:var(--coral);font-weight:700;min-height:1.5em}
+
+/* Sequence */
+.showbox{width:180px;height:180px;border-radius:32px;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:100px;line-height:1}
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.slots span{width:52px;height:52px;border-radius:14px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:30px;background:var(--card)}
+.slots span.filled{border-style:solid;border-color:var(--green)}
+.slots span.wrong{border-style:solid;border-color:var(--coral);background:var(--coral-l)}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.choices button{aspect-ratio:1;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:38px;line-height:1}
+.choices button:active{background:var(--green-l)}
+.choices button.used{opacity:.35}
+
+/* Pairs */
+.cards{display:grid;gap:10px;width:100%;perspective:800px}
+.pc{aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .35s ease}
+.pc.up{transform:rotateY(180deg)}
+.pc .f,.pc .b{position:absolute;inset:0;border-radius:16px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pc .b{background:var(--green);background-image:radial-gradient(circle at 30% 30%,rgba(255,255,255,.18) 0 18%,transparent 19%),radial-gradient(circle at 70% 70%,rgba(255,255,255,.12) 0 14%,transparent 15%);border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.pc .f{background:var(--card);border:1px solid var(--line);transform:rotateY(180deg);line-height:1}
+.pc.done .f{background:var(--green-l);border-color:var(--green)}
+
+/* Quick look */
+.qbox{position:relative;width:100%;aspect-ratio:1;border-radius:28px;background:var(--card);border:2px solid var(--line)}
+.qslot{position:absolute;width:20%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;border-radius:16px;line-height:1}
+.qcenter{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:18px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;line-height:1;background:#fff}
+.mask{background-image:repeating-linear-gradient(45deg,#cfc8b8 0 6px,#efe9dc 6px 12px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 5px,transparent 5px 10px)}
+.qslot.pickable{background:var(--sky-l);border:2px solid #BCD0E4;cursor:pointer}
+.qslot.pickable:active{background:#cfe0f0}
+.qslot.right{background:var(--green-l);border:3px solid var(--green)}
+.qslot.wrongp{background:var(--coral-l);border:3px solid var(--coral)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.two button{height:120px;border-radius:24px;background:var(--card);border:2px solid var(--line);font-size:64px;line-height:1}
+.two button:active{background:var(--green-l)}
+
+/* Pattern */
+.seq{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:100%}
+.seq span{min-width:60px;height:64px;padding:0 8px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;line-height:1}
+.seq span.q{background:var(--gold-l);border:2px dashed var(--gold);color:var(--gold)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:auto}
+.opts button{height:84px;border-radius:20px;background:var(--card);border:2px solid var(--line);font-size:34px;font-weight:800;line-height:1}
+.opts button.right{background:var(--green-l);border-color:var(--green)}
+.opts button.wrongp{background:var(--coral-l);border-color:var(--coral)}
+
+/* Recall */
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+.ritem{border-radius:20px;background:var(--card);border:2px solid var(--line);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.ritem .e{font-size:48px;line-height:1.1}
+.ritem .w{font-weight:700;font-size:.95em}
+.ritem.sel{border-color:var(--sky);background:var(--sky-l)}
+.ritem.right{border-color:var(--green);background:var(--green-l)}
+.ritem.missed{border-color:var(--gold);border-style:dashed}
+.ritem.wrongp{border-color:var(--coral);background:var(--coral-l)}
+.learn{display:flex;flex-direction:column;gap:12px;width:100%}
+.learn div{display:flex;align-items:center;gap:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 20px}
+.learn .e{font-size:56px;line-height:1}
+.learn .w{font-size:1.4em;font-weight:800}
+
+/* Stats / settings */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center}
+.cal .h{font-size:.8em;color:var(--muted)}
+.cal .d{aspect-ratio:1;border-radius:50%;background:#EEE8DB;display:flex;align-items:center;justify-content:center;font-size:.8em;color:var(--muted)}
+.cal .d.on{background:var(--green);color:#fff}
+.cal .d.part{background:#A9C9B6;color:#fff}
+.cal .d.empty{background:transparent}
+.lvrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lvrow:last-child{border:0}
+.lvrow .e{font-size:28px;width:36px;text-align:center}
+.lvrow .n{flex:1;font-weight:700}
+.bar{height:10px;border-radius:5px;background:#EEE8DB;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green);border-radius:5px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;background:#EEE8DB;border-radius:14px;padding:4px}
+.seg button{padding:10px 16px;border-radius:11px;font-weight:700}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.note{font-size:.85em;color:var(--muted);margin-top:14px;line-height:1.5}
+.modal{position:fixed;inset:0;background:rgba(43,42,38,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:60}
+.modal .card{max-width:380px;width:100%;text-align:center}
+.modal p{font-size:1.15em;font-weight:700;margin:6px 0 18px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fb" class="feedback"></div>
+<script>
+'use strict';
+/* =================== Utilities =================== */
+const app = document.getElementById('app');
+const fbEl = document.getElementById('fb');
+const rnd = Math.random;
+const randInt = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const pick = (arr, r = rnd) => arr[Math.floor(r() * arr.length)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function shuffle(arr, r = rnd) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const sample = (arr, n, r = rnd) => shuffle(arr, r).slice(0, n);
+function seeded(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function hashStr(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const pad2 = n => String(n).padStart(2, '0');
+const dateKey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const today = () => dateKey(new Date());
+let timers = [];
+function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); return id; }
+function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; }
+
+/* =================== Storage =================== */
+const KEY = 'memgarden.v1';
+function defaults() { return { lang: 'ko', sound: true, big: false, levels: {}, days: {}, history: [] }; }
+let S = (() => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d) return Object.assign(defaults(), d); } catch (e) {} return defaults(); })();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* =================== Sound =================== */
+let actx = null;
+function tone(freqs, dur = 0.12, type = 'sine', vol = 0.08) {
+  if (!S.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime + 0.01;
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      const st = t0 + i * dur * 0.85;
+      g.gain.setValueAtTime(0.0001, st);
+      g.gain.exponentialRampToValueAtTime(vol, st + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+      o.connect(g); g.connect(actx.destination); o.start(st); o.stop(st + dur + 0.03);
+    });
+  } catch (e) {}
+}
+const sfx = {
+  good: () => tone([659, 988], 0.13),
+  soft: () => tone([294], 0.16, 'triangle', 0.05),
+  tap: () => tone([523], 0.05, 'sine', 0.035),
+  done: () => tone([523, 659, 784, 1047], 0.15),
+};
+function cheer() { sfx.good(); fbEl.innerHTML = '<span>✓</span>'; later(() => { fbEl.innerHTML = ''; }, 560); }
+
+/* =================== Text (Korean / English) =================== */
+const TX = {
+  ko: {
+    morning: '좋은 아침이에요', afternoon: '좋은 오후예요', evening: '좋은 저녁이에요',
+    todayTitle: '오늘의 두뇌 산책', todaySub: '약 10분 · 게임 3개 + 기억하기',
+    start: '시작하기', again: '한 번 더 하기', doneToday: '✓ 오늘 완료!',
+    freePlay: '골라서 하기', stats: '기록 보기', settings: '설정', level: '단계 {0}',
+    home: '홈', quit: '그만', quitAsk: '그만하고 홈으로 갈까요?',
+    letsGo: '시작', next: '다음', ok: '확인', playAgain: '다시 하기', backHome: '홈으로',
+    ofN: '{0} / {1}', correctOf: '{1}개 중 {0}개',
+    great: ['정말 잘하셨어요!', '훌륭해요!', '대단해요!', '완벽에 가까워요!'],
+    good: ['잘하셨어요!', '좋아요!', '꾸준히 잘하고 계세요!'],
+    okmsg: ['수고하셨어요!', '좋은 연습이었어요!', '천천히 하셔도 괜찮아요.'],
+    lvUp: '다음엔 조금 더 어렵게 해볼게요.', lvDown: '다음엔 조금 쉽게 해볼게요.', lvSame: '지금 단계가 딱 좋아요.',
+    rememberTitle: '이것들을 기억해 주세요', rememberHow: '마지막에 다시 물어볼게요. 소리 내어 한 번 읽어 보세요.',
+    gotIt: '기억했어요', recallTitle: '아까 기억한 것은?', recallHow: '처음에 본 {0}개를 골라 주세요.',
+    recallRes: '{1}개 중 {0}개를 기억하셨어요!',
+    sessionDone: '오늘 운동 끝!', seeTomorrow: '내일 또 만나요 🌸',
+    tips: ['오늘 잠깐 산책하는 것도 뇌 건강에 좋아요.', '가족이나 친구와 대화하는 것도 좋은 두뇌 운동이에요.', '밤에 푹 자는 것이 기억력에 큰 도움이 돼요.', '오늘 본 것 중 하나를 저녁에 다시 떠올려 보세요.', '새로운 요리나 노래를 배워 보는 것도 좋아요.'],
+    tipLabel: '오늘의 한마디',
+    statsTitle: '기록', last4w: '최근 4주', daysPlayed: '연습한 날: {0}일', gameLevels: '게임별 단계',
+    recent: '최근 {0}%', never: '아직 안 했어요',
+    setTitle: '설정', setLang: '언어', setSize: '글자 크기', normal: '보통', large: '크게', setSound: '소리', on: '켜기', off: '끄기',
+    reset: '기록 초기화', resetAsk: '모든 기록과 단계를 지울까요?',
+    about: '이 앱은 인터넷 없이도 작동하고, 기록은 이 휴대폰에만 저장돼요. 하루 10분이면 충분해요. 힘들면 언제든 그만해도 괜찮아요.',
+    find: '찾아보세요', remaining: '남은 곳: {0}', hint: '힌트', top: '위', bottom: '아래',
+    spotHow: '두 그림에서 다른 곳을 찾아 눌러 주세요.',
+    answerWas: '정답: {0}', watch: '잘 보세요…', yourTurn: '본 순서대로 눌러 주세요', seqWrong: '정답 순서예요',
+    pairsDone: '{0}번 만에 다 찾았어요', memorize: '위치를 기억하세요!',
+    qCenter: '가운데에 무엇이 있었나요?', qWhere: '⭐ 별은 어디에 있었나요?', ready: '가운데를 보세요',
+    whatNext: '다음에 올 것은?',
+    week: ['일', '월', '화', '수', '목', '금', '토'],
+  },
+  en: {
+    morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening',
+    todayTitle: "Today's brain walk", todaySub: 'About 10 min · 3 games + remember',
+    start: 'Start', again: 'Play again', doneToday: '✓ Done for today!',
+    freePlay: 'Pick a game', stats: 'Progress', settings: 'Settings', level: 'Level {0}',
+    home: 'Home', quit: 'Stop', quitAsk: 'Stop and go home?',
+    letsGo: 'Start', next: 'Next', ok: 'OK', playAgain: 'Play again', backHome: 'Home',
+    ofN: '{0} / {1}', correctOf: '{0} of {1}',
+    great: ['Wonderful!', 'Excellent work!', 'Amazing!', 'Nearly perfect!'],
+    good: ['Well done!', 'Nice job!', 'You are doing great!'],
+    okmsg: ['Good effort!', 'That was good practice!', 'Take your time — it is fine.'],
+    lvUp: 'Next time will be a little harder.', lvDown: 'Next time will be a little easier.', lvSame: 'This level is just right.',
+    rememberTitle: 'Please remember these', rememberHow: 'I will ask you at the end. Try saying them out loud once.',
+    gotIt: 'Got it', recallTitle: 'What did you remember?', recallHow: 'Choose the {0} things you saw at the start.',
+    recallRes: 'You remembered {0} of {1}!',
+    sessionDone: 'All done for today!', seeTomorrow: 'See you tomorrow 🌸',
+    tips: ['A short walk today is good for your brain too.', 'Chatting with family or friends is great brain exercise.', 'A good night of sleep helps memory a lot.', 'Tonight, try to recall one thing you saw today.', 'Learning a new recipe or song is good for the mind.'],
+    tipLabel: "Today's note",
+    statsTitle: 'Progress', last4w: 'Last 4 weeks', daysPlayed: 'Days practiced: {0}', gameLevels: 'Level per game',
+    recent: 'Recent {0}%', never: 'Not played yet',
+    setTitle: 'Settings', setLang: 'Language', setSize: 'Text size', normal: 'Normal', large: 'Large', setSound: 'Sound', on: 'On', off: 'Off',
+    reset: 'Reset progress', resetAsk: 'Erase all progress and levels?',
+    about: 'This app works without internet and keeps progress only on this phone. Ten minutes a day is plenty. It is fine to stop any time.',
+    find: 'Find this', remaining: 'Left: {0}', hint: 'Hint', top: 'Top', bottom: 'Bottom',
+    spotHow: 'Tap the spots that are different between the two pictures.',
+    answerWas: 'Answer: {0}', watch: 'Watch carefully…', yourTurn: 'Tap them in the same order', seqWrong: 'This was the order',
+    pairsDone: 'Found them all in {0} tries', memorize: 'Remember where they are!',
+    qCenter: 'What was in the middle?', qWhere: 'Where was the ⭐ star?', ready: 'Look at the middle',
+    whatNext: 'What comes next?',
+    week: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+  },
+};
+function t(k, ...a) { let s = TX[S.lang][k]; if (s === undefined) s = TX.ko[k]; if (Array.isArray(s)) s = pick(s); return String(s).replace(/\{(\d)\}/g, (_, i) => a[i]); }
+const L = o => o[S.lang] || o.ko;
+
+/* =================== Picture pools =================== */
+const POOLS = {
+  animals: '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐤 🦆 🦉 🐴 🐝 🐢 🐙 🐠 🐬 🐳 🦋 🐞 🦀 🐌 🦒'.split(' '),
+  food: '🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🍑 🍍 🥝 🍅 🥕 🌽 🥦 🍆 🥔 🍞 🧀 🍩 🍪 🍙 🍡 🥟 🍠 🥜 🌰'.split(' '),
+  things: '⏰ 📱 💡 🔑 🎈 🎁 📚 ✂️ 📌 🔔 🎩 👓 ☂️ 🧸 ⚽ 🏀 🎸 🥁 🪑 🧦 👟 👜 🧤 🕯️ 🪴 📷 🧺 🪣'.split(' '),
+  travel: '🚗 🚕 🚙 🚌 🚓 🚑 🚒 🚐 🚚 🚜 🚲 🛵 ✈️ 🚀 🚁 ⛵ 🚂 🚠 🛶 🚤'.split(' '),
+  nature: '🌸 🌻 🌷 🌹 🌼 🍀 🌵 🌲 🌳 🍁 🍄 ⭐ 🌙 ☀️ ⛅ 🌈 ❄️ 💧 🌊 🐚 🪨 🌾'.split(' '),
+};
+const POOL_KEYS = Object.keys(POOLS);
+const ALL = POOL_KEYS.flatMap(k => POOLS[k]);
+const NAMED = [
+  ['🍎', '사과', 'apple'], ['🍌', '바나나', 'banana'], ['🍇', '포도', 'grapes'], ['🥕', '당근', 'carrot'], ['🍞', '빵', 'bread'],
+  ['🐶', '강아지', 'dog'], ['🐱', '고양이', 'cat'], ['🐰', '토끼', 'rabbit'], ['🐢', '거북이', 'turtle'], ['🦋', '나비', 'butterfly'],
+  ['🔑', '열쇠', 'key'], ['☂️', '우산', 'umbrella'], ['👓', '안경', 'glasses'], ['📚', '책', 'books'], ['⏰', '시계', 'clock'],
+  ['🎈', '풍선', 'balloon'], ['🚲', '자전거', 'bicycle'], ['🚌', '버스', 'bus'], ['✈️', '비행기', 'airplane'], ['⛵', '돛단배', 'sailboat'],
+  ['🌻', '해바라기', 'sunflower'], ['🌙', '달', 'moon'], ['🌈', '무지개', 'rainbow'], ['🍄', '버섯', 'mushroom'], ['🌲', '소나무', 'pine tree'],
+  ['🎸', '기타', 'guitar'], ['🧦', '양말', 'socks'], ['🪑', '의자', 'chair'], ['📷', '카메라', 'camera'], ['🧺', '바구니', 'basket'],
+  ['🍙', '주먹밥', 'rice ball'], ['🐟', '물고기', 'fish'], ['🦆', '오리', 'duck'], ['🍓', '딸기', 'strawberry'], ['🔔', '종', 'bell'],
+];
+
+/* =================== Levels & records =================== */
+const getLevel = id => S.levels[id] || 1;
+function recordGame(id, acc, lvl) {
+  const d = today();
+  S.days[d] = S.days[d] || { n: 0, s: false };
+  S.days[d].n++;
+  S.history.push({ d, g: id, a: Math.round(acc * 100), l: lvl });
+  if (S.history.length > 600) S.history.splice(0, S.history.length - 600);
+  save();
+}
+
+/* =================== Games =================== */
+const GAMES = [];
+const GAME = {};
+function addGame(g) { GAMES.push(g); GAME[g.id] = g; }
+
+/* ---- 1. Find it (visual search) ---- */
+addGame({
+  id: 'findit', icon: '🔍', maxLevel: 8,
+  name: { ko: '숨은 그림 찾기', en: 'Find the Picture' },
+  how: { ko: '위에 보이는 그림을 아래에서 찾아 눌러 주세요.', en: 'Find the picture shown at the top and tap it.' },
+  run(stage, lvl, api) {
+    const SIZES = [[3, 3], [3, 4], [4, 4], [4, 5], [5, 5], [5, 6], [6, 6], [6, 7]];
+    const [cols, rows] = SIZES[lvl - 1];
+    const TRIALS = 8; let i = 0, correct = 0; const rts = [];
+    function trial() {
+      api.progress(i, TRIALS);
+      const n = cols * rows;
+      const pool = lvl >= 3 ? POOLS[pick(POOL_KEYS)] : ALL;
+      const target = pick(pool);
+      const others = pool.filter(e => e !== target);
+      let distract = shuffle(others).slice(0, n - 1);
+      while (distract.length < n - 1) distract.push(pick(others));
+      const cells = shuffle([target, ...distract]);
+      const W = Math.min(stage.clientWidth, 480);
+      const fsz = Math.floor((W / cols) * 0.58);
+      stage.innerHTML = `<div class="target-box"><span>${t('find')}</span><span class="t">${target}</span></div>
+        <div class="fgrid" style="grid-template-columns:repeat(${cols},1fr);max-width:480px">${cells.map((e, k) => `<button class="fcell" data-k="${k}" style="font-size:${fsz}px">${e}</button>`).join('')}</div>`;
+      let first = true, over = false; const t0 = performance.now();
+      stage.querySelectorAll('.fcell').forEach(b => b.onclick = () => {
+        if (over) return;
+        const e = cells[+b.dataset.k];
+        if (e === target) {
+          over = true; b.classList.add('ok');
+          if (first) correct++;
+          rts.push(performance.now() - t0);
+          cheer(); i++;
+          later(() => i < TRIALS ? trial() : finish(), 550);
+        } else {
+          first = false; sfx.soft(); b.classList.add('shake', 'no');
+        }
+      });
+    }
+    function finish() {
+      const med = rts.slice().sort((a, b) => a - b)[Math.floor(rts.length / 2)] || 9999;
+      const acc = correct / TRIALS;
+      let next = lvl;
+      if (acc >= 0.85 && med < 3500) next = lvl + 1; else if (acc < 0.6 || med > 9000) next = lvl - 1;
+      api.finish({ correct, total: TRIALS, nextLevel: next });
+    }
+    trial();
+  },
+});
+
+/* ---- 2. Spot the difference ---- */
+addGame({
+  id: 'spotdiff', icon: '🖼️', maxLevel: 7,
+  name: { ko: '다른 그림 찾기', en: 'Spot the Difference' },
+  how: { ko: '위와 아래 그림에서 서로 다른 곳을 찾아 눌러 주세요.', en: 'Tap the spots where the top and bottom pictures are different.' },
+  run(stage, lvl, api) {
+    const CFG = [{ k: 6, d: 2 }, { k: 8, d: 2 }, { k: 9, d: 3 }, { k: 11, d: 3 }, { k: 12, d: 4 }, { k: 14, d: 4 }, { k: 16, d: 5 }][lvl - 1];
+    const PUZZLES = 3; let p = 0, credited = 0, totalDiffs = 0, wrongTotal = 0;
+    const BGS = ['#FFF9EC', '#F1F7F0', '#EEF4FA', '#FBF1EE', '#F6F2FB'];
+    const ASPECT = 0.66;
+    function puzzle() {
+      api.progress(p, PUZZLES);
+      const cols = CFG.k <= 9 ? 3 : 4, rows = Math.ceil(CFG.k / cols) + (CFG.k > 12 ? 0 : 1);
+      const cells = sample([...Array(cols * rows).keys()], CFG.k);
+      const pool = POOLS[pick(POOL_KEYS)];
+      const emo = sample(pool, Math.min(pool.length, CFG.k));
+      const items = cells.map((c, j) => {
+        const cx = (c % cols + 0.5) / cols, cy = (Math.floor(c / cols) + 0.5) / rows;
+        return { e: emo[j % emo.length], x: clamp(cx + (rnd() - 0.5) * 0.45 / cols, 0.09, 0.91), y: clamp(cy + (rnd() - 0.5) * 0.4 / rows, 0.12, 0.88), s: 0.85 + rnd() * 0.35, r: Math.round((rnd() - 0.5) * 36) };
+      });
+      const B = items.map(o => Object.assign({}, o));
+      const types = lvl < 4 ? ['swap', 'remove'] : ['swap', 'remove', 'rotate', 'size'];
+      const diffIdx = sample([...items.keys()], CFG.d);
+      const diffs = diffIdx.map(j => {
+        const ty = pick(types), o = B[j];
+        if (ty === 'swap') { const opts = pool.filter(e => !items.some(it => it.e === e)); o.e = opts.length ? pick(opts) : pick(ALL.filter(e => e !== o.e)); }
+        else if (ty === 'remove') o.hidden = true;
+        else if (ty === 'rotate') o.r += pick([90, -90, 180]);
+        else if (ty === 'size') o.s = o.s > 1 ? o.s * 0.55 : o.s * 1.6;
+        return { x: items[j].x, y: items[j].y, found: false, hinted: false };
+      });
+      totalDiffs += diffs.length;
+      const bg = pick(BGS);
+      const W = Math.min(stage.clientWidth, 460), H = Math.round(W * ASPECT);
+      const base = Math.min(W / cols, H / rows) * 0.62;
+      const draw = arr => arr.map(o => o.hidden ? '' : `<span class="it" style="left:${o.x * 100}%;top:${o.y * 100}%;font-size:${Math.round(base * o.s)}px;transform:translate(-50%,-50%) rotate(${o.r}deg)">${o.e}</span>`).join('');
+      stage.innerHTML = `<div class="prompt" id="rem">${t('remaining', diffs.length)}</div>
+        <div class="panel" id="pA" style="height:${H}px;max-width:${W}px;background:${bg}">${draw(items)}</div>
+        <div class="panel" id="pB" style="height:${H}px;max-width:${W}px;background:${bg}">${draw(B)}</div>
+        <button class="btn ghost" id="hint" style="visibility:hidden;max-width:${W}px;min-height:54px">💡 ${t('hint')}</button>`;
+      const pA = stage.querySelector('#pA'), pB = stage.querySelector('#pB'), rem = stage.querySelector('#rem'), hint = stage.querySelector('#hint');
+      let wrong = 0, over = false;
+      const ringSize = Math.round(base * 1.7);
+      function ring(panel, d, cls = '') { const r = el(`<span class="ring ${cls}" style="left:${d.x * 100}%;top:${d.y * 100}%;width:${ringSize}px;height:${ringSize}px"></span>`); panel.appendChild(r); return r; }
+      let hintTimer = later(() => { hint.style.visibility = 'visible'; }, 15000);
+      function onTap(ev, panel) {
+        if (over) return;
+        const rect = panel.getBoundingClientRect();
+        const x = (ev.clientX - rect.left) / rect.width, y = (ev.clientY - rect.top) / rect.height;
+        let best = null, bd = 1e9;
+        diffs.forEach(d => { if (d.found) return; const dist = Math.hypot(x - d.x, (y - d.y) * ASPECT); if (dist < bd) { bd = dist; best = d; } });
+        if (best && bd < 0.11) {
+          best.found = true; if (!best.hinted) credited++;
+          stage.querySelectorAll('.ring.hint').forEach(r => r.remove());
+          ring(pA, best); ring(pB, best); cheer();
+          const left = diffs.filter(d => !d.found).length;
+          rem.textContent = t('remaining', left);
+          if (!left) { over = true; p++; later(() => p < PUZZLES ? puzzle() : finish(), 900); }
+        } else {
+          wrong++; if (wrong <= CFG.d) wrongTotal++;
+          sfx.soft();
+          const m = el(`<span class="miss" style="left:${x * 100}%;top:${y * 100}%"></span>`); panel.appendChild(m); later(() => m.remove(), 650);
+          if (wrong >= 3) hint.style.visibility = 'visible';
+        }
+      }
+      pA.addEventListener('pointerdown', e => onTap(e, pA));
+      pB.addEventListener('pointerdown', e => onTap(e, pB));
+      hint.onclick = () => {
+        const d = diffs.find(d => !d.found); if (!d) return;
+        d.hinted = true; stage.querySelectorAll('.ring.hint').forEach(r => r.remove());
+        ring(pB, d, 'hint');
+      };
+    }
+    function finish() { api.finish({ correct: credited, total: totalDiffs + wrongTotal, label: t('correctOf', credited, totalDiffs) }); }
+    puzzle();
+  },
+});
+
+/* ---- 3. Two-digit arithmetic ---- */
+addGame({
+  id: 'math', icon: '🧮', maxLevel: 7,
+  name: { ko: '두 자리 계산', en: 'Two-Digit Math' },
+  how: { ko: '계산해서 답을 숫자판으로 눌러 주세요. 천천히 하셔도 돼요.', en: 'Work out the answer and enter it on the number pad. No rush.' },
+  run(stage, lvl, api) {
+    const N = 10; let i = 0, correct = 0;
+    function gen() {
+      let a, b, op = '+', ans, missing = false;
+      const d2 = (t1, t2, u1, u2) => randInt(t1, t2) * 10 + randInt(u1, u2);
+      const tens = x => Math.floor(x / 10), units = x => x % 10;
+      switch (lvl) {
+        case 1: a = d2(1, 8, 0, 7); b = randInt(1, 9 - units(a)); op = '+'; break; // 2-digit + 1-digit, no carry
+        case 2: if (rnd() < 0.6) { a = d2(1, 7, 0, 8); b = d2(1, 8 - tens(a), 0, 9 - units(a)); op = '+'; } // no carry
+                else { a = d2(2, 9, 1, 9); b = randInt(1, units(a)); op = '−'; } break; // 2-digit − 1-digit, no borrow
+        case 3: if (rnd() < 0.6) { a = d2(1, 6, 3, 9); b = randInt(1, 3) * 10 + randInt(10 - units(a), 9); op = '+'; } // with carry
+                else { a = d2(4, 9, 2, 9); b = d2(1, tens(a) - 1, 0, units(a)); op = '−'; } break; // no borrow
+        case 4: if (rnd() < 0.5) { a = randInt(25, 79); b = randInt(16, 79); op = '+'; }
+                else { a = d2(4, 9, 0, 6); b = d2(1, tens(a) - 1, units(a) + 1, 9); op = '−'; } break; // with borrow
+        case 5: { const r = rnd(); if (r < 0.35) { a = randInt(12, 25); b = randInt(2, 5); op = '×'; } else if (r < 0.7) { a = randInt(35, 89); b = randInt(17, 69); op = '+'; } else { a = randInt(52, 99); b = randInt(18, a - 11); op = '−'; } break; }
+        case 6: { const r = rnd(); if (r < 0.4) { a = randInt(13, 39); b = randInt(3, 9); op = '×'; } else if (r < 0.7) { a = randInt(47, 99); b = randInt(38, 99); op = '+'; } else { a = randInt(61, 99); b = randInt(27, a - 12); op = '−'; } break; }
+        default: { missing = true; if (rnd() < 0.5) { a = randInt(23, 69); b = randInt(14, 99 - a); op = '+'; } else { a = randInt(50, 99); b = randInt(13, a - 11); op = '−'; } }
+      }
+      ans = op === '+' ? a + b : op === '−' ? a - b : a * b;
+      if (missing) return { text: [a, op, '□', '=', ans], ans: b };
+      return { text: [a, op, b, '='], ans };
+    }
+    function problem() {
+      api.progress(i, N);
+      const q = gen(); let typed = '', over = false;
+      const parts = q.text.map(x => x === '□' ? '<span class="ans" id="ans"></span>' : `<span>${x}</span>`).join('');
+      stage.innerHTML = `<div class="spacer"></div><div class="eq">${parts}${q.text.includes('□') ? '' : '<span class="ans" id="ans"></span>'}</div>
+        <div class="reveal" id="rev"></div><div class="spacer"></div>
+        <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}">${n}</button>`).join('')}<button data-n="del">⌫</button><button data-n="0">0</button><button data-n="ok" class="ok">✓</button></div>`;
+      const ansEl = stage.querySelector('#ans'), rev = stage.querySelector('#rev');
+      stage.querySelectorAll('.pad button').forEach(btn => btn.onclick = () => {
+        if (over) return; const n = btn.dataset.n;
+        if (n === 'del') typed = typed.slice(0, -1);
+        else if (n === 'ok') { if (!typed) return; submit(); return; }
+        else if (typed.length < 4) { typed += n; sfx.tap(); }
+        ansEl.textContent = typed;
+      });
+      function submit() {
+        over = true;
+        if (+typed === q.ans) { correct++; cheer(); i++; later(() => i < N ? problem() : finish(), 600); }
+        else { sfx.soft(); ansEl.classList.add('bad', 'shake'); rev.textContent = t('answerWas', q.ans); i++; later(() => i < N ? problem() : finish(), 1700); }
+      }
+    }
+    function finish() { api.finish({ correct, total: N }); }
+    problem();
+  },
+});
+
+/* ---- 4. Picture sequence ---- */
+addGame({
+  id: 'sequence', icon: '🔢', maxLevel: 7,
+  name: { ko: '순서 기억하기', en: 'Remember the Order' },
+  how: { ko: '그림이 하나씩 나와요. 끝나면 본 순서대로 눌러 주세요.', en: 'Pictures appear one by one. Then tap them in the same order.' },
+  run(stage, lvl, api) {
+    const TRIALS = 6; let i = 0, correct = 0, K = lvl + 2, best = 0;
+    function trial() {
+      api.progress(i, TRIALS);
+      const pool = POOLS[pick(POOL_KEYS)];
+      const seq = sample(pool, K);
+      const nChoices = Math.min(12, K + (K <= 4 ? 4 : 4));
+      const choices = shuffle([...seq, ...sample(pool.filter(e => !seq.includes(e)), nChoices - K)]);
+      stage.innerHTML = `<div class="prompt" id="pr">${t('watch')}</div><div class="spacer"></div><div class="showbox" id="sb"></div><div class="spacer"></div>`;
+      const sb = stage.querySelector('#sb');
+      const on = Math.max(700, 1150 - lvl * 50), off = 350;
+      let k = 0;
+      function showNext() {
+        if (k >= seq.length) { sb.textContent = ''; later(answer, 400); return; }
+        sb.textContent = seq[k]; sfx.tap();
+        later(() => { sb.textContent = ''; k++; later(showNext, off); }, on);
+      }
+      later(showNext, 700);
+      function answer() {
+        stage.innerHTML = `<div class="prompt">${t('yourTurn')}</div>
+          <div class="slots">${seq.map(() => '<span></span>').join('')}</div><div class="spacer"></div>
+          <div class="choices">${choices.map((e, j) => `<button data-j="${j}">${e}</button>`).join('')}</div>`;
+        const slots = [...stage.querySelectorAll('.slots span')];
+        let pos = 0, over = false;
+        stage.querySelectorAll('.choices button').forEach(b => b.onclick = () => {
+          if (over || b.classList.contains('used')) return;
+          const e = choices[+b.dataset.j];
+          slots[pos].textContent = e; b.classList.add('used');
+          if (e === seq[pos]) { slots[pos].classList.add('filled'); sfx.tap(); pos++;
+            if (pos === seq.length) { over = true; correct++; best = Math.max(best, K); cheer(); K = Math.min(10, K + 1); i++; later(() => i < TRIALS ? trial() : finish(), 700); }
+          } else {
+            over = true; sfx.soft(); slots[pos].classList.add('wrong');
+            later(() => {
+              stage.querySelector('.prompt').textContent = t('seqWrong');
+              slots.forEach((s, j) => { s.textContent = seq[j]; s.classList.remove('wrong'); s.classList.add('filled'); });
+            }, 600);
+            K = Math.max(2, K - 1); i++; later(() => i < TRIALS ? trial() : finish(), 2600);
+          }
+        });
+      }
+    }
+    function finish() {
+      const next = best ? clamp(best - 2, 1, 7) : lvl - 1;
+      api.finish({ correct, total: TRIALS, nextLevel: next });
+    }
+    trial();
+  },
+});
+
+/* ---- 5. Matching pairs ---- */
+addGame({
+  id: 'pairs', icon: '🃏', maxLevel: 7,
+  name: { ko: '짝 맞추기', en: 'Matching Pairs' },
+  how: { ko: '카드를 두 장씩 뒤집어 같은 그림의 짝을 찾아 주세요.', en: 'Turn over two cards at a time and find the matching pairs.' },
+  run(stage, lvl, api) {
+    const CFG = [{ p: 3, c: 3, pv: 2500 }, { p: 4, c: 4, pv: 2500 }, { p: 6, c: 4, pv: 3000 }, { p: 6, c: 4, pv: 0 }, { p: 8, c: 4, pv: 0 }, { p: 10, c: 4, pv: 0 }, { p: 12, c: 4, pv: 0 }][lvl - 1];
+    const BOARDS = lvl <= 2 ? 2 : 1; let bIdx = 0, totalPairs = 0, totalMoves = 0;
+    function board() {
+      api.progress(bIdx, BOARDS);
+      const pool = POOLS[pick(POOL_KEYS)];
+      const faces = sample(pool, CFG.p);
+      const deck = shuffle([...faces, ...faces]);
+      const W = Math.min(stage.clientWidth, 460);
+      const rows = Math.ceil(deck.length / CFG.c);
+      const maxH = window.innerHeight - 230;
+      const cw = Math.min((W - (CFG.c - 1) * 10) / CFG.c, ((maxH - (rows - 1) * 10) / rows) * 0.75);
+      const gw = cw * CFG.c + (CFG.c - 1) * 10;
+      stage.innerHTML = `<div class="prompt" id="pr">${CFG.pv ? t('memorize') : ''}</div>
+        <div class="cards" style="grid-template-columns:repeat(${CFG.c},1fr);width:${gw}px">${deck.map((e, k) => `<div class="pc${CFG.pv ? ' up' : ''}" data-k="${k}"><div class="b"></div><div class="f" style="font-size:${Math.round(cw * 0.55)}px">${e}</div></div>`).join('')}</div>`;
+      const cards = [...stage.querySelectorAll('.pc')];
+      let open = [], matched = 0, moves = 0, lock = !!CFG.pv;
+      if (CFG.pv) later(() => { cards.forEach(c => c.classList.remove('up')); stage.querySelector('#pr').textContent = ''; lock = false; }, CFG.pv);
+      cards.forEach(c => c.onclick = () => {
+        if (lock || c.classList.contains('up')) return;
+        c.classList.add('up'); sfx.tap(); open.push(c);
+        if (open.length === 2) {
+          moves++; lock = true;
+          const [x, y] = open;
+          if (deck[+x.dataset.k] === deck[+y.dataset.k]) {
+            later(() => { x.classList.add('done'); y.classList.add('done'); sfx.good(); open = []; lock = false; matched++;
+              if (matched === CFG.p) { totalPairs += CFG.p; totalMoves += moves; bIdx++; later(() => bIdx < BOARDS ? board() : finish(), 900); }
+            }, 350);
+          } else {
+            later(() => { x.classList.remove('up'); y.classList.remove('up'); open = []; lock = false; }, 1000);
+          }
+        }
+      });
+    }
+    function finish() {
+      const acc = Math.min(1, (2 * totalPairs) / totalMoves);
+      api.finish({ correct: totalPairs, total: totalPairs, acc, label: t('pairsDone', totalMoves) });
+    }
+    board();
+  },
+});
+
+/* ---- 6. Quick look (speed of processing, divided attention) ---- */
+addGame({
+  id: 'quicklook', icon: '⚡', maxLevel: 10,
+  name: { ko: '순간 포착', en: 'Quick Look' },
+  how: { ko: '아주 짧게 그림이 보였다 사라져요. 가운데 그림과 별의 위치를 기억해 주세요.', en: 'Pictures flash very briefly. Notice the middle picture and where the star is.' },
+  run(stage, lvl, api) {
+    const DUR = [900, 700, 550, 430, 340, 270, 210, 170, 140, 110];
+    const PAIRS = [['🚗', '🚚'], ['🐶', '🐱'], ['🍎', '🍊'], ['🌸', '🌻'], ['☂️', '🎈'], ['🐟', '🐢']];
+    const TRIALS = 10; let i = 0, correct = 0, L2 = lvl, streak = 0;
+    const pair = pick(PAIRS);
+    const NPOS = 8;
+    const pos = [...Array(NPOS).keys()].map(k => { const a = -Math.PI / 2 + k * 2 * Math.PI / NPOS; return { x: 50 + 38 * Math.cos(a), y: 50 + 38 * Math.sin(a) }; });
+    function layout(content, centerHTML, cls = '') {
+      return `<div class="qbox">${pos.map((p, k) => `<div class="qslot ${cls}" data-k="${k}" style="left:${p.x}%;top:${p.y}%;font-size:var(--qf)">${content(k)}</div>`).join('')}<div class="qcenter" style="font-size:var(--qf2)">${centerHTML}</div></div>`;
+    }
+    function trial() {
+      api.progress(i, TRIALS);
+      const W = Math.min(stage.clientWidth, 420);
+      stage.style.setProperty('--qf', Math.round(W * 0.11) + 'px');
+      stage.style.setProperty('--qf2', Math.round(W * 0.15) + 'px');
+      const center = pick(pair), where = randInt(0, NPOS - 1);
+      const distractors = L2 >= 4;
+      const dEmoji = L2 >= 7 ? '✴️' : '🔷';
+      stage.innerHTML = `<div class="prompt">${t('ready')}</div><div style="width:100%;max-width:${W}px">${layout(() => '', '<b style="font-size:.6em;color:#999">+</b>')}</div>`;
+      const host = stage.lastElementChild;
+      later(() => {
+        host.innerHTML = layout(k => k === where ? '⭐' : (distractors ? dEmoji : ''), center);
+        later(() => {
+          host.innerHTML = layout(() => '', '', 'mask').replace('class="qcenter"', 'class="qcenter mask"');
+          later(() => ask1(center, where), 350);
+        }, DUR[L2 - 1]);
+      }, 900);
+    }
+    function ask1(center, where) {
+      stage.innerHTML = `<div class="spacer"></div><div class="prompt">${t('qCenter')}</div><div class="two">${pair.map(e => `<button data-e="${e}">${e}</button>`).join('')}</div><div class="spacer"></div>`;
+      stage.querySelectorAll('.two button').forEach(b => b.onclick = () => { sfx.tap(); ask2(b.dataset.e === center, where); });
+    }
+    function ask2(c1, where) {
+      const W = Math.min(stage.clientWidth, 420);
+      stage.innerHTML = `<div class="prompt">${t('qWhere')}</div><div style="width:100%;max-width:${W}px">${layout(() => '', '', 'pickable')}</div>`;
+      let over = false;
+      stage.querySelectorAll('.qslot').forEach(s => s.onclick = () => {
+        if (over) return; over = true;
+        const ok2 = +s.dataset.k === where;
+        const all = stage.querySelectorAll('.qslot');
+        all[where].classList.add('right'); all[where].textContent = '⭐';
+        if (!ok2) s.classList.add('wrongp');
+        const ok = c1 && ok2;
+        if (ok) { correct++; cheer(); streak++; if (streak >= 2) { L2 = Math.min(10, L2 + 1); streak = 0; } }
+        else { sfx.soft(); streak = 0; L2 = Math.max(1, L2 - 1); }
+        i++; later(() => i < TRIALS ? trial() : api.finish({ correct, total: TRIALS, nextLevel: L2 }), ok ? 700 : 1400);
+      });
+    }
+    trial();
+  },
+});
+
+/* ---- 7. What comes next (reasoning) ---- */
+addGame({
+  id: 'pattern', icon: '🧩', maxLevel: 6,
+  name: { ko: '규칙 찾기', en: 'What Comes Next?' },
+  how: { ko: '규칙을 찾아 물음표에 들어갈 것을 골라 주세요.', en: 'Find the rule and choose what goes in the question mark.' },
+  run(stage, lvl, api) {
+    const N = 8; let i = 0, correct = 0;
+    function numQ() {
+      const types = [['inc1', 'add'], ['add', 'sub'], ['add', 'sub', 'addBig'], ['alt', 'mul2', 'sub'], ['incdiff', 'alt', 'mul2'], ['sq', 'incdiff', 'fib', 'mul3']][lvl - 1];
+      const ty = pick(types); let s;
+      const K = [0, 1, 2, 3, 4];
+      switch (ty) {
+        case 'inc1': { const a = randInt(1, 30); s = K.map(k => a + k); break; }
+        case 'add': { const d = pick([2, 3, 5, 10]), a = randInt(1, 20); s = K.map(k => a + d * k); break; }
+        case 'addBig': { const d = randInt(6, 15), a = randInt(1, 20); s = K.map(k => a + d * k); break; }
+        case 'sub': { const d = pick([2, 3, 4, 5, 10]), a = randInt(d * 5 + 3, 99); s = K.map(k => a - d * k); break; }
+        case 'alt': { const d1 = randInt(1, 4), d2 = randInt(d1 + 2, 9), a = randInt(1, 20); s = [a]; for (let k = 1; k < 5; k++) s.push(s[k - 1] + (k % 2 ? d1 : d2)); break; }
+        case 'mul2': { const a = randInt(1, 6); s = K.map(k => a * 2 ** k); break; }
+        case 'mul3': { const a = randInt(1, 3); s = K.map(k => a * 3 ** k); break; }
+        case 'incdiff': { const a = randInt(1, 15); s = [a]; for (let k = 1; k < 5; k++) s.push(s[k - 1] + k); break; }
+        case 'sq': { const b = randInt(1, 4); s = K.map(k => (b + k) ** 2); break; }
+        case 'fib': { const a = randInt(1, 3), b = randInt(a, 5); s = [a, b]; while (s.length < 5) s.push(s[s.length - 1] + s[s.length - 2]); break; }
+      }
+      const ans = s[4], d = s[4] - s[3];
+      const cand = [ans + 1, ans - 1, ans + d, ans - d, ans + 2, ans - 2, ans + 10, ans - 10, s[3] + (s[3] - s[2])].filter(x => x > 0 && x !== ans);
+      const opts = shuffle([ans, ...shuffle([...new Set(cand)]).slice(0, 3)]);
+      return { shown: s.slice(0, 4), ans: String(ans), opts: opts.map(String), num: true };
+    }
+    function emoQ() {
+      const units = [['AB'], ['AB', 'ABC'], ['ABC', 'AAB', 'ABB'], ['AAB', 'ABBC', 'AABB'], ['ABBC', 'AABB', 'ABCB'], ['ABCD', 'AABC', 'ABCB', 'ABBCC']][lvl - 1];
+      const u = pick(units);
+      const letters = [...new Set(u)];
+      const pool = POOLS[pick(POOL_KEYS)];
+      const map = {}; sample(pool, letters.length + 2).forEach((e, k) => { if (k < letters.length) map[letters[k]] = e; });
+      const extra = sample(pool.filter(e => !Object.values(map).includes(e)), 2);
+      const len = Math.max(6, u.length * 2);
+      const full = [...Array(len + 1).keys()].map(k => map[u[k % u.length]]);
+      const ans = full[len];
+      let opts = [...new Set(Object.values(map))];
+      opts = shuffle(opts.concat(extra)).filter((e, k, a) => a.indexOf(e) === k);
+      if (!opts.includes(ans)) opts[0] = ans;
+      opts = shuffle([ans, ...opts.filter(e => e !== ans).slice(0, 3)]);
+      return { shown: full.slice(0, len), ans, opts, num: false };
+    }
+    function q() {
+      api.progress(i, N);
+      const Q = rnd() < (lvl === 1 ? 0.4 : 0.55) ? numQ() : emoQ();
+      stage.innerHTML = `<div class="prompt">${t('whatNext')}</div><div class="spacer"></div>
+        <div class="seq">${Q.shown.map(x => `<span>${x}</span>`).join('')}<span class="q">?</span></div><div class="spacer"></div>
+        <div class="opts">${Q.opts.map(o => `<button data-o="${o}">${o}</button>`).join('')}</div>`;
+      let over = false;
+      stage.querySelectorAll('.opts button').forEach(b => b.onclick = () => {
+        if (over) return; over = true;
+        const ok = b.dataset.o === Q.ans;
+        stage.querySelector('.seq .q').textContent = Q.ans;
+        stage.querySelectorAll('.opts button').forEach(x => { if (x.dataset.o === Q.ans) x.classList.add('right'); });
+        if (ok) { correct++; cheer(); } else { b.classList.add('wrongp'); sfx.soft(); }
+        i++; later(() => i < N ? q() : api.finish({ correct, total: N }), ok ? 700 : 1600);
+      });
+    }
+    q();
+  },
+});
+
+/* =================== Screens =================== */
+let session = null;
+function go(fn, ...args) { clearTimers(); fbEl.innerHTML = ''; document.querySelectorAll('.modal').forEach(m => m.remove()); window.scrollTo(0, 0); fn(...args); }
+
+function greeting() { const h = new Date().getHours(); return t(h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening'); }
+function dateLabel() {
+  const d = new Date();
+  if (S.lang === 'ko') return `${d.getMonth() + 1}월 ${d.getDate()}일 ${TX.ko.week[d.getDay()]}요일`;
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+}
+function todaysGames() {
+  const r = seeded(hashStr('mg' + today()));
+  const ids = shuffle(GAMES.map(g => g.id), r);
+  const out = ids.slice(0, 3);
+  if (!out.includes('quicklook') && !out.includes('findit')) out[2] = r() < 0.5 ? 'quicklook' : 'findit';
+  return out;
+}
+
+function Home() {
+  const tg = todaysGames();
+  const dayInfo = S.days[today()];
+  const done = dayInfo && dayInfo.s;
+  const week = [];
+  for (let k = 6; k >= 0; k--) { const d = new Date(); d.setDate(d.getDate() - k); const key = dateKey(d); week.push({ lab: TX[S.lang].week[d.getDay()], on: !!(S.days[key] && S.days[key].n), today: k === 0 }); }
+  app.innerHTML = `<div class="screen">
+    <div class="hdr"><div><div class="hello">${greeting()}</div><div class="date">${dateLabel()}</div></div>
+      <button class="pill" id="lang">${S.lang === 'ko' ? 'English' : '한국어'}</button></div>
+    <div class="card today">
+      <div class="today-title">${t('todayTitle')}</div>
+      <div class="today-sub">${t('todaySub')}</div>
+      <div class="today-icons"><span class="plus">📝</span>${tg.map(id => `<span>${GAME[id].icon}</span>`).join('')}</div>
+      ${done ? `<div class="done-badge">${t('doneToday')}</div>` : ''}
+      <button class="btn primary" id="start">${done ? t('again') : t('start')}</button>
+    </div>
+    <div class="card week">${week.map(w => `<div><b class="${w.on ? 'on' : ''} ${w.today ? 'today' : ''}">${w.on ? '✓' : ''}</b>${w.lab}</div>`).join('')}</div>
+    <h2>${t('freePlay')}</h2>
+    <div class="ggrid">${GAMES.map(g => `<button class="gcard" data-id="${g.id}"><span class="ic">${g.icon}</span><span class="nm">${L(g.name)}</span><span class="lv">${t('level', getLevel(g.id))}</span></button>`).join('')}</div>
+    <div class="foot"><button class="btn ghost" id="stats">📊 ${t('stats')}</button><button class="btn ghost" id="set">⚙️ ${t('settings')}</button></div>
+  </div>`;
+  app.querySelector('#lang').onclick = () => { S.lang = S.lang === 'ko' ? 'en' : 'ko'; save(); applyLang(); go(Home); };
+  app.querySelector('#start').onclick = () => { session = { games: tg, idx: 0, results: [] }; go(RecallLearn); };
+  app.querySelectorAll('.gcard').forEach(b => b.onclick = () => go(Intro, b.dataset.id));
+  app.querySelector('#stats').onclick = () => go(Stats);
+  app.querySelector('#set').onclick = () => go(Settings);
+}
+
+function ask(text, onYes) {
+  const m = el(`<div class="modal"><div class="card"><p>${text}</p><div class="row"><button class="btn ghost" data-a="0">${S.lang === 'ko' ? '아니요' : 'No'}</button><button class="btn primary" data-a="1">${S.lang === 'ko' ? '네' : 'Yes'}</button></div></div></div>`);
+  document.body.appendChild(m);
+  m.querySelectorAll('button').forEach(b => b.onclick = () => { m.remove(); if (b.dataset.a === '1') onYes(); });
+}
+function topbar(title, extra = '') {
+  return `<div class="topbar"><button class="x" id="quit">${session ? t('quit') : '‹ ' + t('home')}</button><div class="ttl">${title}</div><div style="min-width:52px;text-align:right" class="muted">${extra}</div></div>`;
+}
+function bindQuit() {
+  const q = app.querySelector('#quit'); if (!q) return;
+  q.onclick = () => { const leave = () => { session = null; go(Home); }; if (session) ask(t('quitAsk'), leave); else leave(); };
+}
+
+function Intro(id) {
+  const g = GAME[id];
+  const prog = session ? t('ofN', session.idx + 1, session.games.length) : '';
+  app.innerHTML = `<div class="screen">${topbar('', prog)}
+    <div class="center"><div class="bigic">${g.icon}</div><h1>${L(g.name)}</h1><span class="chip">${t('level', getLevel(id))}</span>
+      <p class="how">${L(g.how)}</p></div>
+    <button class="btn primary" id="go">${t('letsGo')}</button></div>`;
+  bindQuit();
+  app.querySelector('#go').onclick = () => go(Play, id);
+}
+
+function Play(id) {
+  const g = GAME[id], lvl = getLevel(id);
+  app.innerHTML = `<div class="screen">${topbar(L(g.name), t('level', lvl).replace(/\s/, '&nbsp;'))}<div class="dots" id="dots"></div><div class="stage" id="stage"></div></div>`;
+  bindQuit();
+  const dots = app.querySelector('#dots');
+  const stage = app.querySelector('#stage');
+  const api = {
+    progress(i, n) { dots.innerHTML = [...Array(n).keys()].map(k => `<i class="${k < i ? 'on' : ''}"></i>`).join(''); },
+    finish(res) {
+      const acc = res.acc !== undefined ? res.acc : res.correct / Math.max(1, res.total);
+      let next = res.nextLevel !== undefined ? res.nextLevel : (acc >= 0.85 ? lvl + 1 : acc < 0.6 ? lvl - 1 : lvl);
+      next = clamp(next, 1, g.maxLevel);
+      S.levels[id] = next;
+      recordGame(id, acc, lvl);
+      if (session) session.results.push({ id, acc });
+      go(Result, id, res, acc, lvl, next);
+    },
+  };
+  g.run(stage, lvl, api);
+}
+
+function Result(id, res, acc, prev, next) {
+  const g = GAME[id];
+  const icon = acc >= 0.85 ? '🌟' : acc >= 0.6 ? '🌷' : '🌱';
+  const msg = acc >= 0.85 ? t('great') : acc >= 0.6 ? t('good') : t('okmsg');
+  const lvmsg = next > prev ? t('lvUp') : next < prev ? t('lvDown') : t('lvSame');
+  const label = res.label || t('correctOf', res.correct, res.total);
+  sfx.done();
+  const inS = !!session;
+  app.innerHTML = `<div class="screen">${topbar('', inS ? t('ofN', session.idx + 1, session.games.length) : '')}
+    <div class="center"><div class="bigic">${icon}</div><h1>${msg}</h1><div class="score">${label}</div><p class="msg">${lvmsg}</p></div>
+    ${inS ? `<button class="btn primary" id="next">${t('next')}</button>` : `<div class="row"><button class="btn ghost" id="home">${t('backHome')}</button><button class="btn primary" id="again">${t('playAgain')}</button></div>`}
+  </div>`;
+  bindQuit();
+  if (inS) app.querySelector('#next').onclick = () => { session.idx++; go(session.idx < session.games.length ? () => Intro(session.games[session.idx]) : RecallTest); };
+  else { app.querySelector('#home').onclick = () => go(Home); app.querySelector('#again').onclick = () => go(Play, id); }
+}
+
+/* ---- Delayed recall (start and end of the daily session) ---- */
+function RecallLearn() {
+  const lvl = getLevel('recall');
+  const n = clamp(2 + lvl, 3, 6);
+  const items = sample(NAMED, n);
+  session.recall = items;
+  app.innerHTML = `<div class="screen">${topbar('📝')}
+    <div class="center" style="justify-content:flex-start"><h1>${t('rememberTitle')}</h1><p class="msg">${t('rememberHow')}</p>
+      <div class="learn">${items.map(it => `<div><span class="e">${it[0]}</span><span class="w">${S.lang === 'ko' ? it[1] : it[2]}</span></div>`).join('')}</div></div>
+    <div style="height:16px"></div><button class="btn primary" id="go">${t('gotIt')}</button></div>`;
+  bindQuit();
+  app.querySelector('#go').onclick = () => go(Intro, session.games[0]);
+}
+function RecallTest() {
+  const items = session.recall, n = items.length;
+  const lure = sample(NAMED.filter(x => !items.includes(x)), n <= 4 ? 9 - n : 12 - n);
+  const all = shuffle([...items, ...lure]);
+  const nm = it => S.lang === 'ko' ? it[1] : it[2];
+  app.innerHTML = `<div class="screen">${topbar('📝')}
+    <div class="stage"><h1 style="text-align:center">${t('recallTitle')}</h1><p class="msg" style="text-align:center;margin:0">${t('recallHow', n)}</p>
+      <div class="rgrid">${all.map((it, k) => `<button class="ritem" data-k="${k}"><span class="e">${it[0]}</span><span class="w">${nm(it)}</span></button>`).join('')}</div>
+      <div class="spacer"></div><button class="btn primary" id="ok" disabled>${t('ok')} (0/${n})</button></div></div>`;
+  bindQuit();
+  const sel = new Set(); const ok = app.querySelector('#ok');
+  const btns = [...app.querySelectorAll('.ritem')];
+  let over = false;
+  btns.forEach(b => b.onclick = () => {
+    if (over) return; const k = +b.dataset.k;
+    if (sel.has(k)) { sel.delete(k); b.classList.remove('sel'); }
+    else if (sel.size < n) { sel.add(k); b.classList.add('sel'); sfx.tap(); }
+    ok.disabled = sel.size !== n; ok.textContent = `${t('ok')} (${sel.size}/${n})`;
+  });
+  ok.onclick = () => {
+    if (over) { go(finishSession); return; }
+    over = true; let hits = 0;
+    btns.forEach((b, k) => {
+      const isT = items.includes(all[k]); b.classList.remove('sel');
+      if (sel.has(k) && isT) { b.classList.add('right'); hits++; }
+      else if (sel.has(k)) b.classList.add('wrongp');
+      else if (isT) b.classList.add('missed');
+    });
+    if (hits === n) cheer(); else sfx.soft();
+    const lvl = getLevel('recall');
+    S.levels.recall = clamp(hits === n ? lvl + 1 : hits < n - 1 ? lvl - 1 : lvl, 1, 4);
+    session.recallScore = [hits, n];
+    save();
+    app.querySelector('.msg').textContent = t('recallRes', hits, n);
+    ok.textContent = t('next'); ok.disabled = false;
+  };
+}
+function finishSession() {
+  const d = today(); S.days[d] = S.days[d] || { n: 0, s: false }; S.days[d].s = true; save();
+  const s = session; session = null;
+  sfx.done();
+  app.innerHTML = `<div class="screen">
+    <div class="center"><div class="bigic">🌸</div><h1>${t('sessionDone')}</h1>
+      <div class="sumlist">${s.results.map(r => `<div><span class="e">${GAME[r.id].icon}</span><span class="n">${L(GAME[r.id].name)}</span><b>${Math.round(r.acc * 100)}%</b></div>`).join('')}
+        ${s.recallScore ? `<div><span class="e">📝</span><span class="n">${S.lang === 'ko' ? '기억하기' : 'Remember'}</span><b>${s.recallScore[0]}/${s.recallScore[1]}</b></div>` : ''}</div>
+      <div class="tip"><b>${t('tipLabel')}</b><br>${t('tips')}</div>
+      <p class="msg">${t('seeTomorrow')}</p></div>
+    <button class="btn primary" id="home">${t('backHome')}</button></div>`;
+  app.querySelector('#home').onclick = () => go(Home);
+}
+
+/* ---- Progress ---- */
+function Stats() {
+  const end = new Date(); const start = new Date(); start.setDate(end.getDate() - 27);
+  const lead = start.getDay();
+  let cells = TX[S.lang].week.map(w => `<div class="h">${w}</div>`).join('');
+  for (let k = 0; k < lead; k++) cells += '<div class="d empty"></div>';
+  let played = 0;
+  for (let k = 0; k < 28; k++) {
+    const d = new Date(start); d.setDate(start.getDate() + k);
+    const info = S.days[dateKey(d)];
+    const cls = info && info.s ? 'on' : info && info.n ? 'part' : '';
+    if (info && info.n) played++;
+    cells += `<div class="d ${cls}">${d.getDate()}</div>`;
+  }
+  const rows = GAMES.map(g => {
+    const h = S.history.filter(x => x.g === g.id).slice(-5);
+    const avg = h.length ? Math.round(h.reduce((a, x) => a + x.a, 0) / h.length) : null;
+    return `<div class="lvrow"><span class="e">${g.icon}</span><div class="n">${L(g.name)}<div class="bar"><i style="width:${(getLevel(g.id) / g.maxLevel) * 100}%"></i></div></div>
+      <div class="muted" style="text-align:right;font-size:.85em">${t('level', getLevel(g.id))}<br>${avg === null ? t('never') : t('recent', avg)}</div></div>`;
+  }).join('');
+  app.innerHTML = `<div class="screen">${topbar(t('statsTitle'))}
+    <div class="card"><b>${t('last4w')}</b><p class="muted" style="margin:4px 0 12px">${t('daysPlayed', played)}</p><div class="cal">${cells}</div></div>
+    <h2>${t('gameLevels')}</h2><div class="card" style="padding:8px 18px">${rows}</div></div>`;
+  bindQuit();
+}
+
+/* ---- Settings ---- */
+function Settings() {
+  const seg = (k, opts) => `<div class="seg">${opts.map(([v, lab]) => `<button data-k="${k}" data-v="${v}" class="${String(S[k]) === String(v) ? 'on' : ''}">${lab}</button>`).join('')}</div>`;
+  app.innerHTML = `<div class="screen">${topbar(t('setTitle'))}
+    <div class="card" style="padding:4px 18px">
+      <div class="set"><b>${t('setLang')}</b>${seg('lang', [['ko', '한국어'], ['en', 'English']])}</div>
+      <div class="set"><b>${t('setSize')}</b>${seg('big', [[false, t('normal')], [true, t('large')]])}</div>
+      <div class="set" style="border:0"><b>${t('setSound')}</b>${seg('sound', [[true, t('on')], [false, t('off')]])}</div>
+    </div>
+    <p class="note">${t('about')}</p>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="reset" style="color:var(--coral)">${t('reset')}</button></div>`;
+  bindQuit();
+  app.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k, v = b.dataset.v;
+    S[k] = k === 'lang' ? v : v === 'true';
+    save(); applyLang(); go(Settings);
+  });
+  app.querySelector('#reset').onclick = () => ask(t('resetAsk'), () => { const keep = { lang: S.lang, sound: S.sound, big: S.big }; S = Object.assign(defaults(), keep); save(); go(Home); });
+}
+
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  document.documentElement.classList.toggle('big', !!S.big);
+  document.title = S.lang === 'ko' ? '기억 정원' : 'Memory Garden';
+}
+
+applyLang();
+go(Home);
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+</script>
+</body>
+</html>
