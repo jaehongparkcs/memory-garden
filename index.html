@@ -1511,6 +1511,7 @@ function currentPlan() {
 }
 
 function Home() {
+  if (window.__reloadPending && !session) { location.reload(); return; }
   const tg = currentPlan();
   const dayInfo = S.days[today()];
   const done = dayInfo && dayInfo.s;
@@ -1839,7 +1840,18 @@ function applyLang() {
 applyLang();
 go(Home);
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+  try {
+    let controlled = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      // Home Screen apps resume without reloading, so check for a new version whenever the app comes back.
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!controlled) { controlled = true; return; } // first install: nothing to refresh
+      if (!session) location.reload();        // not in a game or walk: switch to the new version now
+      else window.__reloadPending = true;     // otherwise after the walk, on the next home screen
+    });
+  } catch (e) {}
 }
 </script>
 </body>

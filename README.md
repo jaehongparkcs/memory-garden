@@ -19,7 +19,7 @@ Progress belongs to that Home Screen icon. If you delete the icon, the progress 
 
 ## Updating
 
-Edit `index.html`, then change `memgarden-v1` to `memgarden-v2` in `sw.js` and push both files. Her phone picks up the new version the next time she opens the app while it's online. Saved progress is kept.
+Edit the files, change the version in `sw.js` (`memgarden-v11` to `memgarden-v12`, and so on), and push. The app checks for a new version every time it opens or comes back to the foreground while online. If she's on the home screen, it switches to the new version within a few seconds. If she's in the middle of a game or walk, it switches the next time she returns to the home screen. Saved progress and memory cards are kept.
 
 ## What's inside
 
